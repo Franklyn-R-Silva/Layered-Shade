@@ -49,8 +49,20 @@ describe('parseBoxShadow', () => {
     expect(parseBoxShadow('3px 3px')?.[0]).toMatchObject({ color: '#000000', opacity: 1, blur: 0 });
   });
 
+  it('accepts hsl() and hsla() in comma and space/slash syntax', () => {
+    expect(parseBoxShadow('0 4px 12px hsl(220 10% 10% / 0.2)')?.[0]).toMatchObject({
+      vertical: 4,
+      blur: 12,
+      color: '#17191c',
+      opacity: 0.2,
+    });
+    expect(parseBoxShadow('1px 2px hsla(240, 100%, 50%, 0.5)')?.[0]).toMatchObject({ color: '#0000ff', opacity: 0.5 });
+    expect(parseBoxShadow('1px 2px hsl(120deg 100% 50% / 25%)')?.[0]).toMatchObject({ color: '#00ff00', opacity: 0.25 });
+    expect(parseBoxShadow('1px 2px hsl(0 0% 0%)')?.[0]).toMatchObject({ color: '#000000', opacity: 1 });
+  });
+
   it('rejects what it does not understand instead of importing half of it', () => {
-    for (const bad of ['', 'none', '5px', '1px 2px 3px 4px 5px', '1px 2px -3px', '1px 2px hsl(0 0% 0%)', '1px 2px red blue', 'banana']) {
+    for (const bad of ['', 'none', '5px', '1px 2px 3px 4px 5px', '1px 2px -3px', '1px 2px hsl(0 0 0)', '1px 2px red blue', 'banana']) {
       expect(parseBoxShadow(bad)).toBeNull();
     }
   });

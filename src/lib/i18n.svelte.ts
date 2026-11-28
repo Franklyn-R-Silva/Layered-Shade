@@ -61,7 +61,7 @@ const pt = {
   importedOne: '1 camada importada. Ctrl+Z desfaz.',
   importedMany: '{n} camadas importadas. Ctrl+Z desfaz.',
   importFailed:
-    'Não reconheci essa sombra. Use valores em px e cores em hex ou rgb(), separando camadas por vírgula.',
+    'Não reconheci essa sombra. Use valores em px e cores em hex, rgb() ou hsl(), separando camadas por vírgula.',
   smoothShadow: 'Gerar sombra suave',
   smoothHint:
     'Várias camadas cujo deslocamento e desfoque dobram a cada uma: a queda suave que uma sombra só não consegue.',
@@ -252,7 +252,7 @@ const en: Record<Key, string> = {
   importReplace: 'Import and replace layers',
   importedOne: '1 layer imported. Ctrl+Z undoes it.',
   importedMany: '{n} layers imported. Ctrl+Z undoes it.',
-  importFailed: 'Could not read that shadow. Use px values and hex or rgb() colors, with commas between layers.',
+  importFailed: 'Could not read that shadow. Use px values and hex, rgb() or hsl() colors, with commas between layers.',
   smoothShadow: 'Smooth shadow',
   smoothHint:
     'Several layers whose offset and blur double each time: the soft falloff a single shadow cannot give.',

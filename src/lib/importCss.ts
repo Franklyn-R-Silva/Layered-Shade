@@ -31,6 +31,19 @@ function splitTop(s: string, sep: RegExp): string[] {
 
 const hex2 = (n: number) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, '0');
 
+/** Converts HSL (hue in degrees, saturation and lightness as 0–1) to 0–255 RGB channels. */
+function hslToRgb(hue: number, sat: number, light: number): [number, number, number] {
+  const h = ((hue % 360) + 360) % 360;
+  const s = Math.min(1, Math.max(0, sat));
+  const l = Math.min(1, Math.max(0, light));
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    return (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255;
+  };
+  return [f(0), f(8), f(4)];
+}
+
 function parseColor(token: string): [string, number] | null {
   const t = token.toLowerCase();
   if (NAMED[t]) return NAMED[t];
@@ -40,6 +53,17 @@ function parseColor(token: string): [string, number] | null {
     if (v.length <= 4) v = [...v].map((c) => c + c).join('');
     const alpha = v.length === 8 ? parseInt(v.slice(6), 16) / 255 : 1;
     return [`#${v.slice(0, 6)}`, Math.round(alpha * 1000) / 1000];
+  }
+  const hsl = /^hsla?\((.*)\)$/.exec(t);
+  if (hsl) {
+    const parts = hsl[1].split(/[\s,/]+/).filter(Boolean);
+    if (parts.length < 3 || parts.length > 4) return null;
+    const [h, s, l, a = '1'] = parts;
+    if (!/^-?[\d.]+(deg)?$/.test(h) || !s.endsWith('%') || !l.endsWith('%')) return null;
+    const alpha = parseFloat(a) / (a.endsWith('%') ? 100 : 1);
+    if (![parseFloat(h), parseFloat(s), parseFloat(l), alpha].every(Number.isFinite)) return null;
+    const [r, g, b] = hslToRgb(parseFloat(h), parseFloat(s) / 100, parseFloat(l) / 100);
+    return [`#${hex2(r)}${hex2(g)}${hex2(b)}`, Math.round(Math.min(1, Math.max(0, alpha)) * 1000) / 1000];
   }
   const f = /^rgba?\((.*)\)$/.exec(t);
   if (!f) return null;
